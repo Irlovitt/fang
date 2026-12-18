@@ -50,3 +50,7 @@ Profiles are stored in `~/Library/Application Support/Fang/config.json`, unencry
 - `Sources/FangCheck`: checks for the core. Run `swift run FangCheck`.
 
 The protocol was learned from the OpenRazer driver, razerqdhid, MotusVane and freenapse. The lift-off, rotation and dynamic sensitivity commands, and the curve calculation, follow freenapse (MIT License, copyright 2026 MatthewSaintbull), which is verified on both Vipers. Its author hasn't confirmed lift-off or HyperShift on the V2 Pro. See [CREDITS.md](CREDITS.md).
+
+## License
+
+[MIT](LICENSE)
