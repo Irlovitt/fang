@@ -6,14 +6,21 @@ A Mac app for the Razer Viper V2 Pro and Viper V3 Pro. It is not made or approve
 
 ## Install
 
-You need macOS 13 or later and Apple's command line tools (the script offers to install them).
+Needs macOS 13 or later, on Apple silicon or Intel.
 
-1. Open Terminal, type `bash ` (with the space), drag `build.command` into the window, and press Return.
-2. Fang opens. If it asks, turn it on in System Settings, Privacy & Security, **Input Monitoring**. macOS requires this for any app that talks to a mouse.
-3. The first time you use a macro or typed text, also allow **Accessibility**.
+1. Download the `.dmg` from [Releases](https://github.com/Irlovitt/fang/releases), open it, and drag Fang to Applications.
+2. Open Fang. macOS blocks it the first time, because this free build isn't notarized by Apple. Click **Done**.
+3. In System Settings, Privacy & Security, scroll to Security and click **Open Anyway**.
+4. In Privacy & Security, **Input Monitoring**, turn Fang on, or add it with **+**. macOS requires this for any app that talks to a mouse. Then quit Fang from the menu bar and open it again.
+5. Macros and typed text also need **Accessibility**. Fang asks the first time.
 
-If the build stops, the reason is in `build.log`.
-After each code change and rebuild, add Fang to Input Monitoring again with the **+** button, then quit and reopen it.
+After an update, remove Fang from Input Monitoring and Accessibility and add it again.
+
+## Build it yourself
+
+You need Apple's command line tools (the script offers to install them). Open Terminal, type `bash ` with a space, drag `build.command` into the window, and press Return. If it stops, the reason is in `build.log`. After each code change, add Fang to Input Monitoring again.
+
+To publish a version, change the number in `VERSION` and push to `main`. GitHub builds it, tests it and adds it to Releases.
 
 ## What it does
 

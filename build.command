@@ -13,19 +13,9 @@ fi
 
 sw_vers; swift --version
 swift run -c release FangCheck
-swift build -c release --product Fang
-BIN="$(swift build -c release --show-bin-path)"
-
-rm -rf build-output
+bash scripts/make-app.sh
 APP="build-output/Fang.app"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN/Fang" "$APP/Contents/MacOS/Fang"
-cp Packaging/Info.plist "$APP/Contents/Info.plist"
-cp Packaging/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-
-# With an Apple Development certificate, macOS remembers Fang's permissions between builds.
 SIGNER="$(security find-identity -v -p codesigning 2>/dev/null | awk '/Apple Development/ {print $2; exit}')"
-codesign --force --sign "${SIGNER:--}" --identifier "$ID" "$APP"
 
 DEST="/Applications"
 [ -w "$DEST" ] || { DEST="$HOME/Applications"; mkdir -p "$DEST"; }

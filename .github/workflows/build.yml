@@ -1,0 +1,71 @@
+name: Build
+
+# Every push to main is built and tested. A version in VERSION that has no release yet is published.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the core
+        run: swift --version && swift run -c release FangCheck
+      - name: Build for Apple silicon and Intel
+        run: |
+          bash scripts/make-app.sh --arch arm64 --arch x86_64
+          lipo build-output/Fang.app/Contents/MacOS/Fang -verify_arch arm64 x86_64
+      - name: Make the disk image
+        run: bash scripts/make-dmg.sh
+      - name: Install from the disk image and start it with simulated mice
+        run: |
+          mkdir -p /tmp/dmg "$HOME/Applications"
+          hdiutil attach build-output/Fang-*.dmg -mountpoint /tmp/dmg -nobrowse
+          test -L /tmp/dmg/Applications
+          cp -R /tmp/dmg/Fang.app "$HOME/Applications/"
+          hdiutil detach /tmp/dmg
+          codesign --verify --strict "$HOME/Applications/Fang.app"
+          "$HOME/Applications/Fang.app/Contents/MacOS/Fang" --demo &
+          PID=$!
+          sleep 15
+          screencapture -x build-output/screen.png || true
+          kill -0 "$PID"
+          kill "$PID"
+          grep -c "connected, firmware" "$HOME/Library/Logs/Fang/mouse.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fang
+          path: |
+            build-output/*.dmg
+            build-output/screen.png
+
+  release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Fang
+          path: out
+      - name: Publish if this version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "v$VERSION is already out."; exit 0; fi
+          PRE=""; case "$VERSION" in 0.*) PRE="--prerelease";; esac
+          gh release create "v$VERSION" "out/Fang-$VERSION.dmg" --target "$GITHUB_SHA" --title "Fang $VERSION" --notes-file .github/release-notes.md $PRE
