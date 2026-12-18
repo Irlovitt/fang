@@ -1,0 +1,5 @@
+.build/
+build-output/
+build.log
+mouse.log
+.DS_Store
