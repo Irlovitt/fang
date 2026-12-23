@@ -98,7 +98,8 @@ final class AppModel: ObservableObject {
             guard let link = links[mouse.id], !link.busy else { continue }
             switch mouse.status {
             case .ready:
-                if ticks % 30 == 0 { readPower(mouse.id) } else if watchDPI { readStage(mouse.id) }
+                // Every 10 seconds, so plugging in a charger shows up quickly.
+                if ticks % 5 == 0 { readPower(mouse.id) } else if watchDPI { readStage(mouse.id) }
             case .asleep, .needsPermission, .failed:
                 connect(mouse.id)
             case .connecting: break
@@ -230,7 +231,10 @@ final class AppModel: ObservableObject {
         run(id) { link in
             guard let power = try link.session?.power() else { return }
             DispatchQueue.main.async {
-                self.update(id) { $0.power = power }
+                self.update(id) { m in
+                    if m.power?.charging != power.charging { Log.shared.add("\(id): \(power.charging ? "charging" : "not charging"), \(power.percent)%") }
+                    m.power = power
+                }
                 self.checkBattery(id)
             }
         }

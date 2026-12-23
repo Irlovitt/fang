@@ -290,7 +290,7 @@ struct PowerPage: View {
     private var batterySection: some View {
         Section("Battery") {
             HStack {
-                Text(mouse.power?.charging == true ? "Charging" : "Charge")
+                Text(mouse.power?.status ?? "Charge")
                 Spacer()
                 if let p = mouse.power { BatteryLabel(power: p) }
             }

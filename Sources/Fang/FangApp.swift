@@ -34,8 +34,13 @@ struct MenuLabel: View {
     let power: Power?
     var body: some View {
         HStack {
-            Image(systemName: "computermouse")
-            if let power { Text("\(power.percent)%") }
+            if let power {
+                // The mouse with a battery symbol, which gets a bolt while it charges.
+                Image(systemName: power.symbol)
+                Text("\(power.percent)%")
+            } else {
+                Image(systemName: "computermouse")
+            }
         }
     }
 }
@@ -72,7 +77,7 @@ struct MenuContent: View {
 
     private func title(_ mouse: Mouse) -> String {
         guard mouse.status == .ready, let p = mouse.power else { return "\(mouse.name): not responding" }
-        return "\(mouse.name): \(p.percent)%\(p.charging ? ", charging" : "")"
+        return "\(mouse.name): \(p.status)"
     }
 
     private func stage(_ s: MouseSettings) -> String {

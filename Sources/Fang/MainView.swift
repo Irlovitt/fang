@@ -91,7 +91,8 @@ struct MouseList: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(mouse.name).fontWeight(.semibold)
-                            Text(mouse.product.connection).font(.caption).foregroundStyle(.secondary)
+                            Text(mouse.power?.charging == true && mouse.status == .ready ? "\(mouse.product.connection), charging" : mouse.product.connection)
+                                .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
                         if let p = mouse.power, mouse.status == .ready { BatteryLabel(power: p) }
@@ -119,19 +120,31 @@ struct MouseList: View {
 struct BatteryLabel: View {
     let power: Power
     var body: some View {
-        Label("\(power.percent)%", systemImage: symbol)
+        Label("\(power.percent)%", systemImage: power.symbol)
             .font(.callout)
-            .foregroundStyle(power.percent <= 20 && !power.charging ? Color.red : Color.secondary)
+            .foregroundStyle(power.charging ? Color.green : (power.percent <= 20 ? Color.red : Color.secondary))
+            .help(power.status)
+            .accessibilityLabel(power.status)
     }
-    private var symbol: String {
-        if power.charging { return "battery.100.bolt" }
-        switch power.percent {
+}
+
+extension Power {
+    var symbol: String {
+        if charging { return "battery.100.bolt" }
+        switch percent {
         case 88...: return "battery.100"
         case 63...: return "battery.75"
         case 38...: return "battery.50"
         case 13...: return "battery.25"
         default: return "battery.0"
         }
+    }
+}
+
+extension Power {
+    var status: String {
+        if charging { return percent >= 100 ? "Fully charged" : "Charging, \(percent)%" }
+        return "Battery \(percent)%"
     }
 }
 
